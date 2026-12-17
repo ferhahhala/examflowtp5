@@ -4,7 +4,6 @@ import type { NavItem, SidebarProps } from "../components/LayoutShell";
 const responsableNavigation: readonly NavItem[] = [
   ["Tableau de bord", "/dashboard", "nav-dashboard"],
   ["Examens", "/examens", "nav-exams"],
-  ["Nouvel examen", "/examens/nouveau", "nav-exams"],
   ["Plannings", "/planning", "nav-planning"],
   ["Convocations", "/convocations", "nav-notifications"],
   ["Modules", "/modules", "nav-groups"],

@@ -3,7 +3,6 @@ import { CalendarDays, ChevronRight, CheckCircle2 } from "lucide-react";
 import { Asset } from "../components/ui";
 import { alerts, rooms, teachers } from "../data/mock";
 import { useExams } from "../data/ExamContext";
-import { useAuth } from "../auth/AuthContext";
 export function DashboardCard({
   value,
   label,
@@ -41,7 +40,6 @@ export function AlertCard({ alert }: { alert: (typeof alerts)[number] }) {
 }
 export function Dashboard() {
   const { exams } = useExams();
-  const { user } = useAuth();
   const conflicts = exams.filter((e) => e.status === "Conflit").length;
   const ready = exams.filter((e) => e.status === "Prêt").length;
   const progress = exams.length ? Math.round((ready / exams.length) * 100) : 0;
@@ -56,39 +54,6 @@ export function Dashboard() {
       danger: true,
     },
   ];
-  const actions =
-    user?.role === "responsable"
-      ? [
-          {
-            to: "/examens/nouveau",
-            icon: "action-create",
-            label: "Nouvel examen",
-          },
-          {
-            to: "/examens/nouveau?affectation=auto",
-            icon: "action-auto",
-            label: "Affectation automatique",
-          },
-          {
-            to: "/modules?import=excel",
-            icon: "action-excel",
-            label: "Importer Excel",
-            className: "excel",
-          },
-        ]
-      : [
-          {
-            to: "/validation",
-            icon: "action-create",
-            label: "Valider le planning",
-          },
-          {
-            to: "/planning",
-            icon: "action-auto",
-            label: "Consulter le planning",
-          },
-          { to: "/historique", icon: "action-excel", label: "Historique" },
-        ];
   return (
     <div className="dashboard-page">
       <div className="dashboard-title">
@@ -122,20 +87,6 @@ export function Dashboard() {
               {ready} examen(s) prêt(s) sur {exams.length}
             </p>
             <Asset name="progress" className="progress-illustration" />
-          </section>
-          <section className="actions-card panel">
-            <h2>Prochaines actions</h2>
-            {actions.map((action) => (
-              <Link
-                key={action.to}
-                to={action.to}
-                className={"className" in action ? action.className : undefined}
-              >
-                <Asset name={action.icon} />
-                <span>{action.label}</span>
-                <ChevronRight aria-hidden="true" />
-              </Link>
-            ))}
           </section>
         </div>
         <section className="alerts-panel panel">

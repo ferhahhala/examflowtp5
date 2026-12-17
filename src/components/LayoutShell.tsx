@@ -79,7 +79,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
   const student = user?.role === "etudiant";
   return (
     <header
-      className={`header ${student && pathname === "/etudiant" ? "student-header" : ""}`}
+      className={`header ${student && pathname === "/etudiant" ? "student-header" : ""} ${pathname === "/dashboard" ? "dashboard-header" : ""}`}
     >
       <Button
         className="mobile-menu"
@@ -97,7 +97,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
             {user?.level} {user?.specialty}
           </div>
         </div>
-      ) : (
+      ) : pathname === "/dashboard" ? null : (
         <div className="header-brand">
           <Asset name="header-logo" />
           <div>
