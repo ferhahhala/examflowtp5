@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { Bell, FileDown, Mail } from "lucide-react";
-import { Button, Modal } from "../components/ui";
+import { Button } from "../components/ui";
 import { endTime } from "../components/DataTable";
 import { useExams } from "../data/ExamContext";
 import {
@@ -25,7 +25,6 @@ export function Convocations() {
   const [examId, setExamId] = useState("");
   const [search, setSearch] = useState("");
   const [recipient, setRecipient] = useState("");
-  const [preview, setPreview] = useState(false);
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
@@ -118,9 +117,12 @@ export function Convocations() {
   };
 
   return (
-    <div className="academic-page">
+    <div className="academic-page convocations-page">
       <h1>Convocations</h1>
-      <section className="panel tp5-panel">
+      <section
+        className="panel tp5-panel convocation-fields"
+        aria-label="Choix du destinataire"
+      >
         <div className="tp5-toolbar">
           <label>
             Examen{" "}
@@ -130,6 +132,8 @@ export function Convocations() {
                 setExamId(event.target.value);
                 setRecipient("");
                 setPage(1);
+                setSearch("");
+                setMessage("");
               }}
             >
               {exams.map((item) => (
@@ -143,24 +147,72 @@ export function Convocations() {
             Enseignant{" "}
             <select
               value={destination ?? ""}
-              onChange={(event) => setRecipient(event.target.value)}
+              onChange={(event) => {
+                setRecipient(event.target.value);
+                setMessage("");
+              }}
             >
               {recipients.map((name) => (
                 <option key={name}>{name}</option>
               ))}
             </select>
           </label>
-          <Button
-            disabled={!destination}
-            onClick={() => {
-              setPreview(true);
-              setMessage("");
-            }}
-          >
-            Générer convocation
-          </Button>
         </div>
-        <h2>Étudiants du groupe {exam.group}</h2>
+      </section>
+      <section
+        className="panel tp5-panel convocation-preview"
+        aria-labelledby="convocation-preview"
+      >
+        <h2 id="convocation-preview">Aperçu de la convocation</h2>
+        <ul className="tp5-summary">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <div className="tp5-toolbar">
+          <Button variant="outline" onClick={download} disabled={downloading}>
+            <FileDown size={17} />{" "}
+            {downloading ? "Génération…" : "Télécharger PDF"}
+          </Button>
+          <Button onClick={notify}>
+            <Bell size={17} /> Notifier
+          </Button>
+          {email && (
+            <a
+              className="btn btn-outline"
+              href={`https://mail.google.com/mail/?${new URLSearchParams({
+                view: "cm",
+                fs: "1",
+                to: email,
+                su: `Convocation · ${exam.module}`,
+                body: lines.join("\n"),
+              }).toString()}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Mail size={17} /> Préparer un e-mail
+            </a>
+          )}
+        </div>
+        {!email && (
+          <p>
+            Ajoutez l’adresse e-mail de cet enseignant dans son référentiel pour
+            préparer l’envoi.
+          </p>
+        )}
+        {message && (
+          <p
+            role={error ? "alert" : "status"}
+            className={`notice ${error ? "danger" : "success"}`}
+          >
+            {message}
+          </p>
+        )}
+      </section>
+      <details className="panel tp5-panel convocation-students">
+        <summary>
+          Étudiants du groupe {exam.group} ({group.length})
+        </summary>
         <input
           className="tp5-search"
           aria-label="Rechercher un étudiant"
@@ -231,57 +283,7 @@ export function Convocations() {
             </Button>
           </nav>
         )}
-      </section>
-      {preview && (
-        <Modal
-          title="Aperçu de la convocation"
-          onClose={() => setPreview(false)}
-        >
-          <ul className="tp5-summary">
-            {lines.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <div className="tp5-toolbar">
-            <Button variant="outline" onClick={download} disabled={downloading}>
-              <FileDown size={17} />{" "}
-              {downloading ? "Génération…" : "Télécharger PDF"}
-            </Button>
-            <Button onClick={notify}>
-              <Bell size={17} /> Notifier
-            </Button>
-            {email && (
-              <a
-                className="btn btn-outline"
-href={`https://mail.google.com/mail/?${new URLSearchParams({
-  view: "cm",
-  fs: "1",
-  to: email,
-  su: `Convocation · ${exam.module}`,
-  body: lines.join("\n"),
-}).toString()}`}
-target="_blank"
-rel="noopener noreferrer"              >
-                <Mail size={17} /> Préparer un e-mail
-              </a>
-            )}
-          </div>
-          {!email && (
-            <p>
-              Ajoutez l’adresse e-mail de cet enseignant dans son référentiel
-              pour préparer l’envoi.
-            </p>
-          )}
-          {message && (
-            <p
-              role={error ? "alert" : "status"}
-              className={`notice ${error ? "danger" : "success"}`}
-            >
-              {message}
-            </p>
-          )}
-        </Modal>
-      )}
+      </details>
     </div>
   );
 }

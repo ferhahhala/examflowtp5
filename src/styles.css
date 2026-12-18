@@ -4145,3 +4145,338 @@ h2 {
         gap: 8px;
     }
 }
+/* Espace de travail */
+.app-layout {
+    --sidebar: 224px;
+    max-width: none;
+    background: #f2f5fa;
+}
+
+.app-layout .sidebar {
+    background: #102a4c;
+    border-right: 1px solid #ffffff20;
+}
+
+.app-layout .sidebar-brand {
+    height: 72px;
+    padding: 0 16px;
+    gap: 8px;
+    align-items: center;
+}
+
+.app-layout .sidebar-brand > img {
+    position: static;
+    width: 34px;
+    height: 43px;
+    object-fit: contain;
+}
+
+.app-layout .sidebar-brand strong {
+    position: static;
+    font-size: 20px;
+}
+
+.app-layout .sidebar-role {
+    margin: 0 14px 12px;
+    background: #ffffff14;
+    color: #e0ecff;
+}
+
+.app-layout .sidebar nav {
+    padding: 2px 12px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #7188a6 transparent;
+}
+
+.app-layout .sidebar nav > a,
+.sidebar-group,
+.sidebar-subnav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    margin: 0 0 3px;
+    padding: 6px 9px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #eef4ff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.app-layout .sidebar nav > a > img,
+.sidebar-subnav img {
+    width: 22px;
+    height: 25px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.sidebar-group span {
+    flex: 1;
+}
+
+.sidebar-group[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+}
+
+.sidebar-subnav {
+    margin-left: 12px;
+    padding-left: 8px;
+    border-left: 1px solid #ffffff40;
+}
+
+.sidebar-subnav a {
+    font-size: 13px;
+}
+
+.sidebar-subnav a.active {
+    background: var(--role-accent);
+}
+
+.sidebar-group:hover,
+.sidebar-subnav a:hover {
+    background: #ffffff1c;
+}
+
+.app-layout .logout {
+    margin: 8px 12px 12px;
+    background: #ffffff12;
+}
+
+.app-layout .app-main {
+    max-width: none;
+    min-height: 100dvh;
+}
+
+.app-layout .header {
+    min-height: 62px;
+    height: auto;
+    padding: 8px clamp(12px, 2vw, 26px);
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border-bottom: 1px solid #dce4ef;
+}
+
+.app-layout .header-account {
+    margin-left: auto;
+    padding-top: 0;
+    gap: 12px;
+}
+
+.app-layout .header-account > div {
+    min-width: 0;
+    padding-top: 0;
+}
+
+.app-layout .header-account button {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+}
+
+.app-layout .header-account button:hover {
+    background: #eaf1fa;
+}
+
+.app-layout .header-account img {
+    width: 40px;
+    height: 40px;
+}
+
+.app-layout .avatar-initials {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    font-size: 13px;
+}
+
+.app-layout .app-main main {
+    padding: 18px clamp(12px, 2vw, 26px) 24px;
+}
+
+.app-layout h1 {
+    font-size: clamp(22px, 2.1vw, 30px);
+    line-height: 1.25;
+}
+
+.app-layout h2 {
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.35;
+}
+
+.app-layout .panel {
+    border-color: #dce4ef;
+}
+
+.app-layout .btn {
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 14px;
+}
+
+.app-layout .btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.app-layout .page-heading,
+.app-layout .dashboard-title {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.app-layout .heading-actions {
+    flex-wrap: wrap;
+}
+
+.compact-filters {
+    margin: 0 0 12px;
+}
+
+.compact-filters summary,
+.convocation-students summary {
+    width: fit-content;
+    padding: 8px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.convocations-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.convocations-page .tp5-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+.convocation-fields .tp5-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    margin: 0;
+}
+
+.convocation-fields label,
+.convocation-fields select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.convocation-preview .tp5-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 20px;
+    overflow-wrap: anywhere;
+    margin: 12px 0;
+}
+
+.convocation-preview .tp5-toolbar {
+    margin-bottom: 8px;
+}
+
+@media screen and (max-width: 900px) {
+    .app-layout { --sidebar: 248px; }
+    .app-layout .sidebar:not(.is-open) { visibility: hidden; }
+    .app-layout .mobile-menu { margin: 0; }
+}
+
+@media (max-width: 600px) {
+    .convocation-fields .tp5-toolbar,
+    .convocation-preview .tp5-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.app-layout .gestion-generale {
+    gap: 12px;
+}
+
+.app-layout .gestion-panel {
+    min-width: 0;
+    padding: clamp(10px, 1.4vw, 18px);
+}
+
+.app-layout .gestion-panel :is(th, td) {
+    padding: 8px 10px;
+}
+
+.app-layout .gestion-tabs {
+    gap: 6px;
+}
+
+.app-layout .gestion-tabs button {
+    padding: 7px 11px;
+    font-size: 14px;
+}
+
+.login-main {
+    background: #f2f5fa;
+}
+
+@media (min-width: 769px) {
+    .login-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 32px 20px;
+        background: #102a4c;
+    }
+
+    .login-brand :is(.login-logo, h1, p, .brand-rule, .login-illustration) {
+        position: relative;
+        inset: auto;
+        text-align: center;
+    }
+
+    .login-brand .login-logo {
+        width: 86px;
+        height: 116px;
+        object-fit: contain;
+    }
+
+    .login-brand h1 {
+        font-size: clamp(22px, 2.6vw, 34px);
+        letter-spacing: 1px;
+        white-space: normal;
+    }
+
+    .login-brand p {
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    .login-brand .login-illustration {
+        width: min(74%, 260px);
+        height: clamp(110px, 24vh, 205px);
+        object-fit: contain;
+    }
+
+    .login-brand .login-city {
+        width: 100%;
+        height: auto;
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .login-main .login-content {
+        margin-inline: 0;
+    }
+}
+
+@media print {
+    .app-layout .sidebar,
+    .app-layout .header {
+        display: none;
+    }
+}

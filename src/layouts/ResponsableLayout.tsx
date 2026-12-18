@@ -6,14 +6,16 @@ const responsableNavigation: readonly NavItem[] = [
   ["Examens", "/examens", "nav-exams"],
   ["Plannings", "/planning", "nav-planning"],
   ["Convocations", "/convocations", "nav-notifications"],
+  ["Surveillants", "/surveillants", "nav-teachers"],
+];
+
+const references: readonly NavItem[] = [
+  ["Gestion générale", "/gestion-generale", "nav-groups"],
   ["Modules", "/modules", "nav-groups"],
   ["Salles", "/salles", "nav-rooms"],
-  ["Surveillants", "/surveillants", "nav-teachers"],
-  ["Notifications", "/notifications", "nav-notifications"],
-  ["Historique", "/historique", "nav-history"],
-  ["Gestion générale", "/gestion-generale", "nav-groups"],
   ["Enseignants", "/enseignants", "nav-teachers"],
   ["Étudiants", "/etudiants", "nav-groups"],
+  ["Historique", "/historique", "nav-history"],
 ];
 
 export function ResponsableSidebar(props: SidebarProps) {
@@ -22,6 +24,7 @@ export function ResponsableSidebar(props: SidebarProps) {
       {...props}
       title="Responsable de planification"
       nav={responsableNavigation}
+      references={references}
     />
   );
 }

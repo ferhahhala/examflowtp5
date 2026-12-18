@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import { Bell, ChevronDown, FolderOpen, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { roleLabels } from "../data/mock";
 import { Asset, Button } from "./ui";
@@ -13,26 +13,38 @@ export function Sidebar({
   onClose,
   nav,
   title,
-}: SidebarProps & { nav: readonly NavItem[]; title: string }) {
+  references,
+}: SidebarProps & {
+  nav: readonly NavItem[];
+  title: string;
+  references?: readonly NavItem[];
+}) {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState<boolean | null>(null);
+  const inReferences = references?.some(([, to]) => to === pathname);
+  const showReferences = expanded ?? Boolean(inReferences);
+  const renderLink = ([label, to, icon]: NavItem) => (
+    <NavLink key={to} to={to} onClick={onClose}>
+      <Asset name={icon} />
+      <span>{label}</span>
+    </NavLink>
+  );
+
   return (
     <>
       <button
         className={`sidebar-backdrop ${open ? "visible" : ""}`}
+        aria-hidden={!open}
+        tabIndex={-1}
         aria-label="Fermer le menu"
         onClick={onClose}
       />
       <aside className={`sidebar ${open ? "is-open" : ""}`}>
         <div className="sidebar-brand">
           <Asset name="sidebar-logo" />
-          <strong>
-            Université
-            <br />
-            Abou Bekr Belkaïd
-            <br />
-            de Tlemcen
-          </strong>
+          <strong>ExamFlow</strong>
         </div>
         <Button
           className="mobile-close"
@@ -44,20 +56,30 @@ export function Sidebar({
         </Button>
         <p className="sidebar-role">{title}</p>
         <nav aria-label="Navigation principale">
-          {nav.map(([label, to, icon]) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/examens"}
-              className={({ isActive }) => (isActive ? "active" : "")}
-              onClick={onClose}
-            >
-              <Asset name={icon} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
+          {nav.map(renderLink)}
+          {references && (
+            <>
+              <button
+                type="button"
+                className="sidebar-group"
+                aria-expanded={showReferences}
+                aria-controls="sidebar-references"
+                onClick={() => setExpanded(!showReferences)}
+              >
+                <FolderOpen size={19} />
+                <span>Référentiels</span>
+                <ChevronDown size={16} />
+              </button>
+              <div
+                className="sidebar-subnav"
+                id="sidebar-references"
+                hidden={!showReferences}
+              >
+                {references.map(renderLink)}
+              </div>
+            </>
+          )}
         </nav>
-        <Asset name="sidebar-city" className="sidebar-city" />
         <button
           className="logout"
           onClick={() => {
@@ -97,16 +119,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
             {user?.level} {user?.specialty}
           </div>
         </div>
-      ) : pathname === "/dashboard" ? null : (
-        <div className="header-brand">
-          <Asset name="header-logo" />
-          <div>
-            <strong>Université Abou Bekr Belkaïd</strong>
-            <br />
-            de Tlemcen
-          </div>
-        </div>
-      )}
+      ) : null}
       <div className="header-account">
         <div>
           <strong>
@@ -117,9 +130,9 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         </div>
         <button
           onClick={() => navigate("/notifications")}
-          aria-label="Notifications, 3 non lues"
+          aria-label="Notifications"
         >
-          <Asset name="notifications" />
+          <Bell size={20} />
         </button>
         <button onClick={() => navigate("/profil")} aria-label="Mon profil">
           {user?.role === "chef" ? (

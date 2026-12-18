@@ -5,9 +5,6 @@ const enseignantNavigation: readonly NavItem[] = [
   ["Mes examens", "/enseignant", "nav-exams"],
   ["Plannings", "/planning", "nav-planning"],
   ["Mes surveillances", "/surveillants", "nav-teachers"],
-  ["Notifications", "/notifications", "nav-notifications"],
-  ["Mon profil", "/profil", "nav-teachers"],
-
 ];
 
 export function EnseignantSidebar(props: SidebarProps) {

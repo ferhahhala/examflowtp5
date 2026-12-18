@@ -8,8 +8,6 @@ const chefNavigation: readonly NavItem[] = [
   ["Convocations", "/convocations", "nav-notifications"],
   ["Examens", "/examens", "nav-exams"],
   ["Historique", "/historique", "nav-history"],
-  ["Notifications", "/notifications", "nav-notifications"],
-  ["Mon profil", "/profil", "nav-teachers"],
 ];
 
 export function ChefSidebar(props: SidebarProps) {

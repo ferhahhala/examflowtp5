@@ -65,7 +65,7 @@ test("password validation displays missing rules and rejects weak passwords", as
 });
 for (const [role, path, expected, forbidden] of [
   ["chef", "/dashboard", "Validation", "Nouvel examen"],
-  ["responsable", "/dashboard", "Nouvel examen", "Validation"],
+  ["responsable", "/dashboard", "Examens", "Nouvel examen"],
   ["enseignant", "/enseignant", "Mes surveillances", "Validation"],
   ["etudiant", "/etudiant", "Calendrier", "Mes surveillances"],
 ]) {
@@ -125,37 +125,50 @@ test("responsable cannot publish, chef cannot create", async ({ page }) => {
 test("create detects conflicts and persists a valid exam", async ({ page }) => {
   await enter(page, "responsable", "/examens/nouveau");
   await expect(page.getByRole("alert")).toContainText("Conflit détecté");
-  await page.getByRole("button", { name: "Suivant", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Corrigez");
+  await expect(
+    page.getByRole("heading", { name: "Salles proposées" }),
+  ).toHaveCount(0);
   await page.getByLabel("Date", { exact: true }).fill("2027-01-20");
+  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /S002/ }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
-  for (let i = 0; i < 3; i++)
-    await page
-      .getByRole("button", { name: "Suivant", exact: true })
-      .or(page.getByRole("button", { name: "Vérifier", exact: true }))
-      .click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Suivant", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Salles proposées" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("searchbox", { name: "Rechercher un surveillant" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Vérifier", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Résumé de l’examen" }),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: "Créer l’examen", exact: true })
     .click();
   await expect(page).toHaveURL(/examens\?created/);
   await expect(page.getByRole("status")).toContainText("Examen créé");
   await page.reload();
+  await page.getByText("Filtres des examens", { exact: true }).click();
   await page
-    .getByRole("textbox", { name: "Rechercher un module" })
+    .getByRole("combobox", { name: "Rechercher un module" })
     .fill("Génie");
   await expect(page.locator("tbody tr")).toHaveCount(2);
 });
 test("filters and details", async ({ page }) => {
   await enter(page, "responsable", "/planning");
-  await page.getByRole("textbox", { name: "Rechercher un module" }).fill("POO");
+  const calendarExams = page.locator(".calendar-exam");
+  await expect(calendarExams.first()).toBeVisible();
+  const initialCount = await calendarExams.count();
+  await page.getByText("Filtres des examens", { exact: true }).click();
+  await page.getByRole("combobox", { name: "Rechercher un module" }).fill("POO");
   await expect(page.locator(".calendar-exam")).toHaveCount(1);
   await page.locator(".calendar-exam").click();
   await expect(page.getByRole("dialog")).toContainText("TP3");
   await page.getByRole("button", { name: "Fermer", exact: true }).click();
   await page.getByRole("button", { name: "Réinitialiser les filtres" }).click();
-  await expect(page.locator(".calendar-exam")).toHaveCount(16);
+  await expect(page.locator(".calendar-exam")).toHaveCount(initialCount);
 });
 test("publication blocked by conflicts", async ({ page }) => {
   await enter(page, "chef", "/validation");
@@ -289,4 +302,33 @@ test("student PDF and complete calendar", async ({ page }) => {
   expect((await downloaded).suggestedFilename()).toMatch(/\.pdf$/);
   await page.getByRole("link", { name: "Voir le planning complet" }).click();
   await expect(page).toHaveURL(/planning/);
+});
+
+test("responsable opens a grouped reference and keeps its active link", async ({
+  page,
+}) => {
+  await enter(page, "responsable");
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  const references = nav.getByRole("button", { name: "Référentiels" });
+  const modulesLink = nav.getByRole("link", { name: "Modules", exact: true });
+
+  await expect(references).toHaveAttribute("aria-expanded", "false");
+  await expect(modulesLink).toBeHidden();
+  await references.click();
+  await modulesLink.click();
+  await expect(page).toHaveURL(/\/modules$/);
+  await page.reload();
+  await expect(modulesLink).toHaveAttribute("aria-current", "page");
+});
+
+test("convocation preview is visible while the student list stays folded", async ({
+  page,
+}) => {
+  await enter(page, "responsable", "/convocations");
+  const preview = page.getByRole("region", { name: "Aperçu de la convocation" });
+  await expect(preview).toContainText("Destinataire");
+  const students = page.getByLabel("Rechercher un étudiant");
+  await expect(students).toBeHidden();
+  await page.locator(".convocation-students summary").click();
+  await expect(students).toBeVisible();
 });

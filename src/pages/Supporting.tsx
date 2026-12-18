@@ -48,7 +48,10 @@ export function ExamList() {
           planning et les statistiques ont été mis à jour.
         </p>
       )}
-      <Filters exams={rows} value={filters} onChange={setFilters} />
+      <details className="compact-filters">
+        <summary>Filtres des examens</summary>
+        <Filters exams={rows} value={filters} onChange={setFilters} />
+      </details>
       <DataTable exams={filterExams(rows, filters)} onSelect={setSelected} />
       {selected && (
         <ExamDetails exam={selected} onClose={() => setSelected(null)} />
